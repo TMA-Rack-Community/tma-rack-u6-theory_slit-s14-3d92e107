@@ -1,0 +1,13 @@
+state.mask = select(param.source < 0.5, input.theory.scale, input.theory.chord)
+state.phase = wrap(state.phase + param.drift / sample_rate)
+state.angle = 6.2831853 * (state.phase + param.phase) - max(0, input.theory.root) * param.spacing * param.root_lock
+state.offset = 1269.5 + floor(param.shift + 0.5)
+state.cut = param.threshold - 2 * param.observer
+state.a = floor(input.a * 12 + state.offset) % 12
+state.b = floor(input.b * 12 + state.offset) % 12
+state.c = floor(input.c * 12 + state.offset) % 12
+state.fringe_a = cos(state.angle + state.a * param.spacing)
+out.gate_a = (floor(state.mask / exp2(state.a)) % 2) * (state.fringe_a > state.cut)
+out.gate_b = (floor(state.mask / exp2(state.b)) % 2) * (cos(state.angle + state.b * param.spacing) > state.cut)
+out.gate_c = (floor(state.mask / exp2(state.c)) % 2) * (cos(state.angle + state.c * param.spacing) > state.cut)
+out.fringe = state.fringe_a
